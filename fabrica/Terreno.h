@@ -18,6 +18,7 @@ public:
     virtual Terreno* clona() const = 0;
 
     virtual MateriaPrima* extrai();
+    virtual bool esgotado() const;     // um deposito sem materia-prima (os outros terrenos nunca esgotam)
 };
 
 #endif //TERRENO_H

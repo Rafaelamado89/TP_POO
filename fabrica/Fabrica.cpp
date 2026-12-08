@@ -444,6 +444,7 @@ void Fabrica::avancaInstante() {
     }
     resumo.setPosicao("");
 
+    trocaEsgotados(resumo);
     contaEnvios(resumo);
 
     for (Maquina* m : maquinas) {
@@ -453,6 +454,22 @@ void Fabrica::avancaInstante() {
     }
 
     resumoUltimoInstante = resumo.getTexto();
+}
+
+// Um deposito esgotado passa a solo (p. 3). A perfuradora nao guarda o ponteiro do terreno (recebe-o em cada
+// atua), por isso trocar o terreno aqui nao deixa ninguem a apontar para memoria apagada.
+void Fabrica::trocaEsgotados(ResumoInstante& resumo) {
+    for (int l = 0; l < nLinhas; ++l) {
+        for (int c = 0; c < nColunas; ++c) {
+            const int i = indice(l, c);
+            if (grelha[i]->esgotado()) {
+                Terreno* solo = new Solo();   // cria primeiro e so depois apaga, como no coloca
+                delete grelha[i];
+                grelha[i] = solo;
+                resumo.aconteceu("deposito esgotado em " + Posicao(l, c).getTexto());
+            }
+        }
+    }
 }
 
 // Os creditos dos itens enviados para a Terra e o total de cada tipo

@@ -20,6 +20,8 @@ std::string Deposito::getDescricao() const {
 
 Terreno* Deposito::clona() const { return new Deposito(*this); }
 
+bool Deposito::esgotado() const { return quantidade == 0; }
+
 // Tira 1 unidade e devolve-a (quem chama fica dono); nullptr se ja estiver esgotado.
 MateriaPrima* Deposito::extrai() {
     if (quantidade == 0) {

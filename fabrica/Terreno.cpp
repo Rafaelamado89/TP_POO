@@ -7,3 +7,5 @@
 Terreno::~Terreno() {}
 
 MateriaPrima* Terreno::extrai() { return nullptr; }
+
+bool Terreno::esgotado() const { return false; }

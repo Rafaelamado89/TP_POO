@@ -13,6 +13,7 @@ public:
     std::string getDescricao() const override;
     Terreno* clona() const override;
     MateriaPrima* extrai() override;
+    bool esgotado() const override;
 
 private:
     char caracter;

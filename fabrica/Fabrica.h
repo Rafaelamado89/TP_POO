@@ -62,6 +62,7 @@ private:
     Maquina* destinoDe(int l, int c) const;
     std::string descricaoMaquina(int i) const;
     void contaEnvios(const ResumoInstante& resumo);
+    void trocaEsgotados(ResumoInstante& resumo);
 
     bool leMapa(std::istream& ficheiro, std::string& erro);
     static Terreno* criaTerreno(char caracter);
