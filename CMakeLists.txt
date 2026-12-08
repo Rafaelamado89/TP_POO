@@ -87,6 +87,8 @@ add_executable(TP_POO
         fabrica/Aleatorio.cpp
         fabrica/Engenheiro.h
         fabrica/Engenheiro.cpp
+        fabrica/ResumoInstante.h
+        fabrica/ResumoInstante.cpp
 
         maquinas/Direcao.h
         maquinas/Maquina.h

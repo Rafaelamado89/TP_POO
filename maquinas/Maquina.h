@@ -7,6 +7,7 @@
 
 class Engenheiro;
 class Item;
+class ResumoInstante;
 class Terreno;
 
 class Maquina {
@@ -24,7 +25,7 @@ public:
     void setSaida(Direcao saida);
 
     virtual bool recebe(Item* item) = 0;
-    virtual void atua(Maquina* destino, Terreno* terreno) = 0;
+    virtual void atua(Maquina* destino, Terreno* terreno, ResumoInstante& resumo) = 0;
     virtual bool melhora();
     virtual std::string getDescricao() const = 0;
 

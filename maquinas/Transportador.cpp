@@ -35,7 +35,7 @@ bool Transportador::recebe(Item* novo) {
     return true;
 }
 
-void Transportador::atua(Maquina* destino, Terreno*) {
+void Transportador::atua(Maquina* destino, Terreno*, ResumoInstante&) {
     if (item == nullptr || agiuNesteInstante) {
         return;
     }

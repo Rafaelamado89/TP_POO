@@ -52,7 +52,7 @@ Item* Silo::retiraMaisAntigo() {
     return antigo;
 }
 
-void Silo::atua(Maquina* destino, Terreno*) {
+void Silo::atua(Maquina* destino, Terreno*, ResumoInstante&) {
     int antigos = numItens - novos;   // os que ja ca estavam no inicio do instante
 
     if (antigos > 0 && Aleatorio::entre(1, 100) <= probPerda) {

@@ -9,7 +9,7 @@ public:
     ~Perfuradora();
 
     bool recebe(Item* item) override;
-    void atua(Maquina* destino, Terreno* terreno) override;
+    void atua(Maquina* destino, Terreno* terreno, ResumoInstante& resumo) override;
     bool melhora() override;
     std::string getDescricao() const override;
 

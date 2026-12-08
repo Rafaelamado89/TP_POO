@@ -10,7 +10,7 @@ public:
 
     char getSimbolo() const override;
     bool recebe(Item* item) override;
-    void atua(Maquina* destino, Terreno* terreno) override;
+    void atua(Maquina* destino, Terreno* terreno, ResumoInstante& resumo) override;
     std::string getDescricao() const override;
 
 private:

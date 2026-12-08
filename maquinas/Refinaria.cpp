@@ -23,7 +23,7 @@ bool Refinaria::recebe(Item* novo) {
 }
 
 // Por agora fica com a materia-prima que recebeu: nao a pode entregar sem a refinar
-void Refinaria::atua(Maquina*, Terreno*) {}
+void Refinaria::atua(Maquina*, Terreno*, ResumoInstante&) {}
 
 std::string Refinaria::getDescricao() const {
     if (item == nullptr) {

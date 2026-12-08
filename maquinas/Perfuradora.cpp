@@ -17,7 +17,7 @@ bool Perfuradora::recebe(Item*) { return false; }
 
 // Se tiver um item por entregar, tenta entrega-lo. Se nao, a cada perfuradora_periodo instantes tira 1 unidade
 // do terreno (so um deposito nao esgotado a tem), que se perde com a probabilidade perfuradora_prob_perda.
-void Perfuradora::atua(Maquina* destino, Terreno* terreno) {
+void Perfuradora::atua(Maquina* destino, Terreno* terreno, ResumoInstante&) {
     if (agiuNesteInstante) {
         return;
     }

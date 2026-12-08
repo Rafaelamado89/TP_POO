@@ -9,7 +9,7 @@ public:
     ~Silo();
 
     bool recebe(Item* item) override;
-    void atua(Maquina* destino, Terreno* terreno) override;
+    void atua(Maquina* destino, Terreno* terreno, ResumoInstante& resumo) override;
     void fimInstante() override;
     bool melhora() override;
     std::string getDescricao() const override;

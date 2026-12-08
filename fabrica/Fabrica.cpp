@@ -15,6 +15,7 @@
 #include "Deposito.h"
 #include "Maquina.h"
 #include "Posicao.h"
+#include "ResumoInstante.h"
 #include "Settings.h"
 #include "Solo.h"
 #include "Terreno.h"
@@ -416,13 +417,13 @@ Maquina* Fabrica::destinoDe(int l, int c) const {
 // (marcaAtividade) e so o entrega no instante seguinte; no fim do instante o fimInstante limpa as marcas.
 void Fabrica::avancaInstante() {
     ++instante;
-    std::string resumo;
+    ResumoInstante resumo;
 
     for (int l = 0; l < nLinhas; ++l) {
         for (int c = 0; c < nColunas; ++c) {
             Maquina* m = maquinas[indice(l, c)];
             if (m != nullptr) {
-                m->atua(destinoDe(l, c), grelha[indice(l, c)]);
+                m->atua(destinoDe(l, c), grelha[indice(l, c)], resumo);
             }
         }
     }
@@ -433,5 +434,5 @@ void Fabrica::avancaInstante() {
         }
     }
 
-    resumoUltimoInstante = resumo;
+    resumoUltimoInstante = resumo.getTexto();
 }

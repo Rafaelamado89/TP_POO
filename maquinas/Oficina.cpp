@@ -29,7 +29,7 @@ bool Oficina::recebe(Item* novo) {
     return true;
 }
 
-void Oficina::atua(Maquina* destino, Terreno*) {
+void Oficina::atua(Maquina* destino, Terreno*, ResumoInstante&) {
     if (kit == nullptr || agiuNesteInstante) {
         return;
     }

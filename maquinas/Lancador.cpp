@@ -18,7 +18,7 @@ bool Lancador::recebe(Item* novo) {
     return true;
 }
 
-void Lancador::atua(Maquina*, Terreno*) {}
+void Lancador::atua(Maquina*, Terreno*, ResumoInstante&) {}
 
 bool Lancador::melhora() { return false; }
 
