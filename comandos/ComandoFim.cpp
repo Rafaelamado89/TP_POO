@@ -24,7 +24,8 @@ bool ComandoFim::executa(Simulador& sim, std::istringstream& args) {
 std::string ComandoFim::getAjuda() const {
     return formataAjuda(
         "nenhum",
-        "termina o programa, libertando toda a memoria (a fabrica, as maquinas, os itens, os engenheiros, as copias guardadas e os comandos)",
+        "termina o programa, libertando toda a memoria (a fabrica, as maquinas, os itens, os engenheiros, as "
+        "copias guardadas e os comandos)",
         "parametros a mais",
         "fim");
 }

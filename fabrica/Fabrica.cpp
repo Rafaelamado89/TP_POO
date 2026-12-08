@@ -512,11 +512,9 @@ void Fabrica::libertaEngenheiros(const Maquina* m) {
 
 bool Fabrica::contrata(const std::string& nome, int& id, std::string& erro) {
     const int custo = Settings::engenheiro_custo_contratacao;
-    // Se os creditos ficassem a 0 ou abaixo, os engenheiros saiam todos logo a seguir (p. 5), incluindo este:
-    // por isso so se contrata se sobrar alguma coisa
-    if (custo >= creditos) {
+    if (custo > creditos) {
         erro = "creditos insuficientes (contratar custa " + std::to_string(custo) + ", ha " +
-               std::to_string(creditos) + ", e os creditos nao podem ficar a 0)";
+               std::to_string(creditos) + ")";
         return false;
     }
     Engenheiro* novo = new Engenheiro(nome);
