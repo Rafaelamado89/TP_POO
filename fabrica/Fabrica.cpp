@@ -313,8 +313,14 @@ bool Fabrica::contem(const Posicao& p) const {
 
 std::string Fabrica::descricaoMaquina(int i) const {
     const Maquina* m = maquinas[i];
-    std::string texto = std::string(1, m->getSimbolo()) + ", saida " + letraDirecao(m->getSaida()) + ", " +
-                        std::to_string(m->getNumEngenheiros()) + " engenheiros";
+    std::string texto = std::string(1, m->getSimbolo()) + ", saida " + letraDirecao(m->getSaida()) +
+                        ", engenheiros: ";
+    if (m->getNumEngenheiros() == 0) {
+        texto += "nenhum";
+    }
+    for (int e = 0; e < m->getNumEngenheiros(); ++e) {
+        texto += (e > 0 ? ", " : "") + std::to_string(m->getEngenheiro(e)->getId());
+    }
     const std::string propria = m->getDescricao();
     if (!propria.empty()) {
         texto += "; " + propria;
@@ -369,8 +375,16 @@ std::string Fabrica::descricaoEstado() const {
             }
         }
     }
-    texto << "\nEngenheiros: " << getNumEngenheiros()
-          << "\nItens enviados para a Terra desde o inicio:";
+    texto << "\nEngenheiros: " << getNumEngenheiros();
+    for (const Engenheiro* e : engenheiros) {
+        texto << "\n  " << e->getId() << " (" << e->getNome() << "): ";
+        if (e->getMaquina() == nullptr) {
+            texto << "livre";
+        } else {
+            texto << "na maquina de " << posicaoDe(e->getMaquina());
+        }
+    }
+    texto << "\nItens enviados para a Terra desde o inicio:";
     for (int t = 0; t < numTiposItem; ++t) {
         texto << "\n  " << simbolosItens[t] << " (" << nomesItens[t] << "): " << enviados[t];
     }

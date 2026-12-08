@@ -77,7 +77,8 @@ std::string ComandoCompra::getAjuda() const {
         "), s (silo, " + std::to_string(Settings::silo_custo) + ") ou l (lancador, " +
         std::to_string(Settings::lancador_custo) + "); <lc> a posicao, linha e coluna (ex.: ce); "
         "<dir> a direcao de saida: c (cima), b (baixo), e (esquerda) ou d (direita)",
-        "compra a maquina, desconta o custo nos creditos e coloca-a na posicao, a entregar na direcao indicada",
+        "compra a maquina, desconta o custo nos creditos e coloca-a na posicao, a entregar na direcao indicada; "
+        "se os creditos ficarem a 0, os engenheiros saem todos da fabrica",
         "ainda nao ha fabrica; faltam ou sobram parametros; tipo, posicao ou direcao invalidos; a posicao fica "
         "fora da fabrica, e uma cratera ou ja tem uma maquina; os creditos nao chegam",
         "compra t ce d");
