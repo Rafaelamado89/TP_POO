@@ -36,10 +36,12 @@ bool ComandoCompra::executa(Simulador& sim, std::istringstream& args) {
     }
 
     std::string erro;
+    const int antes = sim.getFabrica().getNumEngenheiros();
     if (!sim.getFabrica().compra(criaMaquina(txtTipo[0], saida), p, erro)) {
         sim.informa("Nao foi possivel comprar: " + erro);
         return false;
     }
+    avisaSaidaEngenheiros(sim, antes);
     sim.mostraEcra();
     return true;
 }

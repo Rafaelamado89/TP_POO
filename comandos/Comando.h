@@ -32,6 +32,7 @@ protected:
     static bool posicaoNaFabrica(Simulador& sim, const std::string& texto, Posicao& posicao);
 
     bool erroSintaxe(Simulador& sim) const;
+    static void avisaSaidaEngenheiros(Simulador& sim, int antes);
 
     std::string formataAjuda(const std::string& parametros, const std::string& efeito,
                              const std::string& falha, const std::string& exemplo) const;

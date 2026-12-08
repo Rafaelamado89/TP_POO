@@ -14,6 +14,7 @@
 #include "Aleatorio.h"
 #include "Cratera.h"
 #include "Deposito.h"
+#include "Engenheiro.h"
 #include "Maquina.h"
 #include "Posicao.h"
 #include "ResumoInstante.h"
@@ -75,6 +76,9 @@ Fabrica::~Fabrica() {
     }
     for (Maquina* m : maquinas) {
         delete m;
+    }
+    for (Engenheiro* e : engenheiros) {
+        delete e;
     }
 }
 
@@ -342,7 +346,7 @@ int Fabrica::getNumMaquinas() const {
 }
 
 int Fabrica::getNumEngenheiros() const {
-    return 0;
+    return static_cast<int>(engenheiros.size());
 }
 
 const std::string& Fabrica::getResumoUltimoInstante() const {
@@ -363,8 +367,8 @@ bool Fabrica::compra(Maquina* nova, const Posicao& p, std::string& erro) {
         erro = "creditos insuficientes (custa " + std::to_string(nova->getCusto()) + ", ha " +
                std::to_string(creditos) + ")";
     } else {
-        creditos -= nova->getCusto();
         maquinas[indice(p)] = nova;
+        debita(nova->getCusto());
         return true;
     }
     delete nova;
@@ -385,13 +389,126 @@ const Maquina* Fabrica::getMaquina(const Posicao& p) const {
     return maquinas[indice(p)];
 }
 
+bool Fabrica::vende(const Posicao& p, int& ganho, std::string& erro) {
+    const Maquina* m = getMaquina(p);
+    if (m == nullptr) {
+        erro = "nao ha nenhuma maquina na posicao " + p.getTexto();
+        return false;
+    }
+    ganho = m->getCusto() * Settings::maquina_percentagem_venda / 100;
+    removeMaquina(p);
+    creditos += ganho;
+    return true;
+}
+
+// Os engenheiros da maquina ficam livres antes de ela ser apagada: nenhum fica a apontar para ela
 bool Fabrica::removeMaquina(const Posicao& p) {
     if (!contem(p) || maquinas[indice(p)] == nullptr) {
         return false;
     }
+    libertaEngenheiros(maquinas[indice(p)]);
     delete maquinas[indice(p)];
     maquinas[indice(p)] = nullptr;
     return true;
+}
+
+void Fabrica::libertaEngenheiros(const Maquina* m) {
+    for (Engenheiro* e : engenheiros) {
+        if (e->getMaquina() == m) {
+            e->setMaquina(nullptr);
+        }
+    }
+}
+
+bool Fabrica::contrata(const std::string& nome, int& id, std::string& erro) {
+    const int custo = Settings::engenheiro_custo_contratacao;
+    // Se os creditos ficassem a 0 ou abaixo, os engenheiros saiam todos logo a seguir (p. 5), incluindo este:
+    // por isso so se contrata se sobrar alguma coisa
+    if (custo >= creditos) {
+        erro = "creditos insuficientes (contratar custa " + std::to_string(custo) + ", ha " +
+               std::to_string(creditos) + ", e os creditos nao podem ficar a 0)";
+        return false;
+    }
+    Engenheiro* novo = new Engenheiro(nome);
+    engenheiros.push_back(novo);
+    id = novo->getId();
+    debita(custo);
+    return true;
+}
+
+bool Fabrica::atribui(int id, const Posicao& p, std::string& erro) {
+    const int i = procuraEngenheiro(id);
+    if (i < 0) {
+        erro = "nao ha nenhum engenheiro com o numero " + std::to_string(id);
+        return false;
+    }
+    Maquina* m = getMaquina(p);
+    if (m == nullptr) {
+        erro = "nao ha nenhuma maquina na posicao " + p.getTexto();
+        return false;
+    }
+    Engenheiro* e = engenheiros[i];
+    if (e->getMaquina() != nullptr) {
+        e->getMaquina()->desassocia(e);   // deixa a maquina antiga (se for a mesma, volta ja a seguir)
+    }
+    m->associa(e);
+    e->setMaquina(m);
+    return true;
+}
+
+bool Fabrica::despede(int id, std::string& erro) {
+    const int i = procuraEngenheiro(id);
+    if (i < 0) {
+        erro = "nao ha nenhum engenheiro com o numero " + std::to_string(id);
+        return false;
+    }
+    removeEngenheiro(i);
+    return true;
+}
+
+int Fabrica::procuraEngenheiro(int id) const {
+    for (std::size_t i = 0; i < engenheiros.size(); ++i) {
+        if (engenheiros[i]->getId() == id) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
+// Sai da maquina (se estiver associado a uma) e deixa a fabrica
+void Fabrica::removeEngenheiro(int i) {
+    Engenheiro* e = engenheiros[i];
+    if (e->getMaquina() != nullptr) {
+        e->getMaquina()->desassocia(e);
+    }
+    engenheiros.erase(engenheiros.begin() + i);
+    delete e;
+}
+
+// Desconta nos creditos. Se ficarem a 0 ou abaixo, todos os engenheiros saem da fabrica (p. 5).
+// Devolve quantos sairam. E por aqui que passam todas as despesas: compra, contratacao, melhoria e salarios.
+int Fabrica::debita(int quantia) {
+    if (quantia < 0) {
+        throw std::invalid_argument("Fabrica: quantia negativa");
+    }
+    creditos -= quantia;
+    if (creditos > 0) {
+        return 0;
+    }
+    const int sairam = getNumEngenheiros();
+    while (!engenheiros.empty()) {
+        removeEngenheiro(getNumEngenheiros() - 1);
+    }
+    return sairam;
+}
+
+std::string Fabrica::posicaoDe(const Maquina* m) const {
+    for (int i = 0; i < nLinhas * nColunas; ++i) {
+        if (m != nullptr && maquinas[i] == m) {
+            return Posicao(i / nColunas, i % nColunas).getTexto();
+        }
+    }
+    return "";
 }
 
 void Fabrica::recebeCreditos(int quantia) {
@@ -446,6 +563,7 @@ void Fabrica::avancaInstante() {
 
     trocaEsgotados(resumo);
     contaEnvios(resumo);
+    pagaSalarios(resumo);
 
     for (Maquina* m : maquinas) {
         if (m != nullptr) {
@@ -469,6 +587,18 @@ void Fabrica::trocaEsgotados(ResumoInstante& resumo) {
                 resumo.aconteceu("deposito esgotado em " + Posicao(l, c).getTexto());
             }
         }
+    }
+}
+
+// O salario de cada engenheiro, no fim do instante, depois de as maquinas atuarem (p. 5)
+void Fabrica::pagaSalarios(ResumoInstante& resumo) {
+    if (engenheiros.empty()) {
+        return;
+    }
+    const int sairam = debita(getNumEngenheiros() * Settings::engenheiro_salario);
+    if (sairam > 0) {
+        resumo.aconteceu("creditos a " + std::to_string(creditos) + ":");
+        resumo.aconteceu("sairam os " + std::to_string(sairam) + " engenheiros");
     }
 }
 

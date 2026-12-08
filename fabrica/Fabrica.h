@@ -9,13 +9,15 @@
 #include <string>
 #include <vector>
 
+class Engenheiro;
 class Maquina;
 class Posicao;
 class ResumoInstante;
 class Terreno;
 
 // A area da fabrica e o estado da simulacao: o terreno e a maquina de cada posicao, os creditos, o instante,
-// o total enviado para a Terra e o resumo do ultimo instante. E a dona dos terrenos e das maquinas.
+// o total enviado para a Terra e o resumo do ultimo instante. E a dona dos terrenos, das maquinas e dos
+// engenheiros.
 // Nao faz I/O com o utilizador: o que ha para mostrar devolve-o em texto.
 class Fabrica {
 public:
@@ -51,8 +53,14 @@ public:
     bool compra(Maquina* nova, const Posicao& p, std::string& erro);
     Maquina* getMaquina(const Posicao& p);               // nullptr se nao houver maquina
     const Maquina* getMaquina(const Posicao& p) const;
-    bool removeMaquina(const Posicao& p);
+    bool vende(const Posicao& p, int& ganho, std::string& erro);   // os engenheiros da maquina ficam livres
     void recebeCreditos(int quantia);
+
+    // Engenheiros: a Fabrica cria-os e apaga-os; a maquina e o engenheiro so se conhecem um ao outro, e so a
+    // Fabrica mexe nas duas pontas (assim nunca fica um ponteiro para um engenheiro ou uma maquina apagados)
+    bool contrata(const std::string& nome, int& id, std::string& erro);
+    bool atribui(int id, const Posicao& p, std::string& erro);
+    bool despede(int id, std::string& erro);
 
     void avancaInstante();
 
@@ -62,6 +70,13 @@ private:
     Maquina* destinoDe(int l, int c) const;
     std::string descricaoMaquina(int i) const;
     void contaEnvios(const ResumoInstante& resumo);
+    void pagaSalarios(ResumoInstante& resumo);
+    int debita(int quantia);
+    bool removeMaquina(const Posicao& p);
+    void libertaEngenheiros(const Maquina* m);
+    int procuraEngenheiro(int id) const;
+    void removeEngenheiro(int i);
+    std::string posicaoDe(const Maquina* m) const;
     void trocaEsgotados(ResumoInstante& resumo);
 
     bool leMapa(std::istream& ficheiro, std::string& erro);
@@ -74,6 +89,7 @@ private:
     int nColunas;
     std::vector<Terreno*> grelha;      // um terreno por posicao, indice l * nColunas + c (a fabrica e a dona)
     std::vector<Maquina*> maquinas;
+    std::vector<Engenheiro*> engenheiros;
     int creditos;
     int instante;
     int enviados[numTiposItem];

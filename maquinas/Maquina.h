@@ -29,9 +29,15 @@ public:
     virtual bool melhora();
     virtual std::string getDescricao() const = 0;
 
+    // Os engenheiros so sao conhecidos (a dona e a Fabrica, que e quem chama estas funcoes)
     void associa(Engenheiro* e);
     void desassocia(Engenheiro* e);
     int getNumEngenheiros() const;
+    const Engenheiro* getEngenheiro(int i) const;
+
+    // A duracao de uma operacao com os engenheiros associados: base - engenheiros x engenheiro_reducao_duracao,
+    // nunca abaixo de maquina_duracao_minima (p. 5). Sem engenheiros, a base.
+    int duracaoEfetiva(int base) const;
 
     virtual void fimInstante();
 

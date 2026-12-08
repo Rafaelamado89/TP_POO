@@ -75,6 +75,15 @@ bool Comando::erroSintaxe(Simulador& sim) const {
     return false;
 }
 
+// Depois de uma despesa: se os creditos chegaram a 0 ou abaixo, os engenheiros sairam todos (p. 5)
+void Comando::avisaSaidaEngenheiros(Simulador& sim, int antes) {
+    const int agora = sim.getFabrica().getNumEngenheiros();
+    if (agora < antes) {
+        sim.informa("Os creditos ficaram a " + std::to_string(sim.getFabrica().getCreditos()) + ": os " +
+                    std::to_string(antes - agora) + " engenheiros sairam da fabrica");
+    }
+}
+
 std::string Comando::formataAjuda(const std::string& parametros, const std::string& efeito,
                                   const std::string& falha, const std::string& exemplo) const {
     std::ostringstream texto;
