@@ -18,6 +18,10 @@ class ResumoInstante {
 public:
     ResumoInstante();
 
+    // A Fabrica diz em que posicao esta a maquina que vai atuar: as linhas seguintes comecam por ela
+    // ("ae: refinou p"). A maquina nunca precisa de saber onde esta. "" = sem posicao.
+    void setPosicao(const std::string& lc);
+
     // Uma linha do resumo (ex.: "refinou p", "parada: a saida nao aceita")
     void aconteceu(const std::string& texto);
 
@@ -31,6 +35,7 @@ public:
     char getSimboloEnvio(int i) const;
 
 private:
+    std::string posicao;
     std::vector<std::string> linhas;
     std::vector<char> simbolosEnviados;
     int creditosGanhos;

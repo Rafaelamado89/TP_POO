@@ -11,6 +11,7 @@
 
 class Maquina;
 class Posicao;
+class ResumoInstante;
 class Terreno;
 
 // A area da fabrica e o estado da simulacao: o terreno e a maquina de cada posicao, os creditos, o instante,
@@ -60,6 +61,7 @@ private:
     int indice(const Posicao& p) const;
     Maquina* destinoDe(int l, int c) const;
     std::string descricaoMaquina(int i) const;
+    void contaEnvios(const ResumoInstante& resumo);
 
     bool leMapa(std::istream& ficheiro, std::string& erro);
     static Terreno* criaTerreno(char caracter);

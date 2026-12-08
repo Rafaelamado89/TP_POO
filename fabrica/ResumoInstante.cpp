@@ -9,14 +9,23 @@
 
 ResumoInstante::ResumoInstante() : creditosGanhos(0) {}
 
+void ResumoInstante::setPosicao(const std::string& lc) {
+    posicao = lc;
+}
+
 void ResumoInstante::aconteceu(const std::string& texto) {
-    linhas.push_back(texto);
+    if (posicao.empty()) {
+        linhas.push_back(texto);
+    } else {
+        linhas.push_back(posicao + ": " + texto);
+    }
 }
 
 void ResumoInstante::enviou(const Item& item) {
     simbolosEnviados.push_back(item.getSimbolo());
     creditosGanhos += item.getValor();
-    aconteceu("enviou " + item.getNome() + " para a Terra (+" + std::to_string(item.getValor()) + ")");
+    aconteceu("enviou " + std::string(1, item.getSimbolo()) + " (+" + std::to_string(item.getValor()) +
+              " creditos)");
 }
 
 std::string ResumoInstante::getTexto() const {

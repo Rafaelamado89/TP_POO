@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <exception>
 #include <fstream>
+#include <iterator>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -45,6 +46,16 @@ namespace {
     const char simbolosItens[] = {'f', 's', 'g', 'p', 'i', 'a', 'k'};
     const std::string nomesItens[] = {"minerio de ferro", "silicio bruto", "gelo", "placa de ferro",
                                       "silicio puro", "agua", "kit de habitat"};
+
+    // A posicao do tipo de item nas tabelas acima (e no enviados da Fabrica); -1 se o simbolo nao for de um item
+    int indiceTipo(char simbolo) {
+        for (std::size_t t = 0; t < std::size(simbolosItens); ++t) {
+            if (simbolosItens[t] == simbolo) {
+                return static_cast<int>(t);
+            }
+        }
+        return -1;
+    }
 }
 
 Fabrica::Fabrica(int nl, int nc)
@@ -413,6 +424,9 @@ Maquina* Fabrica::destinoDe(int l, int c) const {
     return maquinas[indice(lv, cv)];
 }
 
+// A ordem de um instante (igual para todas as maquinas, seja qual for a ordem da grelha):
+// (1) as maquinas atuam, pela ordem da grelha; (2) os depositos esgotados passam a solo; (3) os creditos e os
+// totais dos envios; (4) os salarios; (5) com creditos <= 0, os engenheiros saem; (6) o fimInstante.
 // Um item avanca no maximo uma posicao por instante: a maquina que acabou de receber um item fica marcada
 // (marcaAtividade) e so o entrega no instante seguinte; no fim do instante o fimInstante limpa as marcas.
 void Fabrica::avancaInstante() {
@@ -423,10 +437,14 @@ void Fabrica::avancaInstante() {
         for (int c = 0; c < nColunas; ++c) {
             Maquina* m = maquinas[indice(l, c)];
             if (m != nullptr) {
+                resumo.setPosicao(Posicao(l, c).getTexto());
                 m->atua(destinoDe(l, c), grelha[indice(l, c)], resumo);
             }
         }
     }
+    resumo.setPosicao("");
+
+    contaEnvios(resumo);
 
     for (Maquina* m : maquinas) {
         if (m != nullptr) {
@@ -435,4 +453,15 @@ void Fabrica::avancaInstante() {
     }
 
     resumoUltimoInstante = resumo.getTexto();
+}
+
+// Os creditos dos itens enviados para a Terra e o total de cada tipo
+void Fabrica::contaEnvios(const ResumoInstante& resumo) {
+    creditos += resumo.getCreditosGanhos();
+    for (int i = 0; i < resumo.getNumEnvios(); ++i) {
+        const int t = indiceTipo(resumo.getSimboloEnvio(i));
+        if (t >= 0) {
+            ++enviados[t];
+        }
+    }
 }
