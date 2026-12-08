@@ -401,6 +401,32 @@ bool Fabrica::vende(const Posicao& p, int& ganho, std::string& erro) {
     return true;
 }
 
+// A Fabrica nunca pergunta o tipo da maquina: cada uma diz quanto custa a sua melhoria e aplica-a
+bool Fabrica::melhora(const Posicao& p, int& custo, std::string& erro) {
+    custo = 0;
+    Maquina* m = getMaquina(p);
+    if (m == nullptr) {
+        erro = "nao ha nenhuma maquina na posicao " + p.getTexto();
+        return false;
+    }
+    const int preco = m->custoMelhoria();
+    if (preco <= 0) {
+        erro = "a maquina de " + p.getTexto() + " nao e melhoravel";
+        return true;
+    }
+    if (preco > creditos) {
+        erro = "creditos insuficientes (custa " + std::to_string(preco) + ", ha " + std::to_string(creditos) + ")";
+        return false;
+    }
+    if (!m->melhora()) {
+        erro = "a maquina de " + p.getTexto() + " ja tem todas as melhorias";
+        return true;
+    }
+    custo = preco;
+    debita(preco);
+    return true;
+}
+
 // Os engenheiros da maquina ficam livres antes de ela ser apagada: nenhum fica a apontar para ela
 bool Fabrica::removeMaquina(const Posicao& p) {
     if (!contem(p) || maquinas[indice(p)] == nullptr) {

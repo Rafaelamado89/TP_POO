@@ -2,6 +2,7 @@
 
 #include <sstream>
 #include <string>
+#include "Fabrica.h"
 #include "Posicao.h"
 #include "Settings.h"
 #include "Simulador.h"
@@ -18,7 +19,20 @@ bool ComandoMelhora::executa(Simulador& sim, std::istringstream& args) {
     if (!posicaoNaFabrica(sim, txtPosicao, p)) {
         return false;
     }
-    sim.informa("melhora " + txtPosicao + ": parametros validos, mas este comando ainda nao tem efeito nesta versao");
+    int custo = 0;
+    std::string erro;
+    const int antes = sim.getFabrica().getNumEngenheiros();
+    if (!sim.getFabrica().melhora(p, custo, erro)) {
+        sim.informa("Nao foi possivel melhorar: " + erro);
+        return false;
+    }
+    if (custo == 0) {
+        sim.informa("Nada acontece: " + erro);   // nao e melhoravel ou ja esta no maximo (p. 6)
+        return true;
+    }
+    sim.informa("Maquina de " + p.getTexto() + " melhorada por " + std::to_string(custo) + " creditos");
+    avisaSaidaEngenheiros(sim, antes);
+    sim.mostraEcra();
     return true;
 }
 
@@ -34,7 +48,8 @@ std::string ComandoMelhora::getAjuda() const {
         std::to_string(Settings::silo_melhoria_custo) + " creditos) ou lancador (-" +
         std::to_string(Settings::lancador_melhoria_reducao_prob) + "% de perda, " +
         std::to_string(Settings::lancador_melhoria_custo) + " creditos); se a maquina nao for melhoravel, nada "
-        "acontece. Nesta versao so valida os parametros.",
-        "ainda nao ha fabrica; falta a posicao ou ha parametros a mais; posicao invalida ou fora da fabrica",
+        "acontece (tal como se ja tiver todas as melhorias)",
+        "ainda nao ha fabrica; falta a posicao ou ha parametros a mais; posicao invalida ou fora da fabrica; "
+        "nao ha maquina nessa posicao; os creditos nao chegam",
         "melhora hi");
 }

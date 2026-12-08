@@ -54,6 +54,9 @@ public:
     Maquina* getMaquina(const Posicao& p);               // nullptr se nao houver maquina
     const Maquina* getMaquina(const Posicao& p) const;
     bool vende(const Posicao& p, int& ganho, std::string& erro);   // os engenheiros da maquina ficam livres
+    // false se nao for possivel (erro diz porque). Se a maquina nao for melhoravel ou ja estiver no maximo, nada
+    // acontece: devolve true com custo a 0 (e erro diz porque)
+    bool melhora(const Posicao& p, int& custo, std::string& erro);
     void recebeCreditos(int quantia);
 
     // Engenheiros: a Fabrica cria-os e apaga-os; a maquina e o engenheiro so se conhecem um ao outro, e so a

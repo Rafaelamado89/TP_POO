@@ -26,7 +26,8 @@ public:
 
     virtual bool recebe(Item* item) = 0;
     virtual void atua(Maquina* destino, Terreno* terreno, ResumoInstante& resumo) = 0;
-    virtual bool melhora();
+    virtual int custoMelhoria() const;   // 0 = nao melhoravel (por omissao)
+    virtual bool melhora();              // aplica a melhoria; false se ja esta no maximo (quem cobra e a Fabrica)
     virtual std::string getDescricao() const = 0;
 
     // Os engenheiros so sao conhecidos (a dona e a Fabrica, que e quem chama estas funcoes)

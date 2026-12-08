@@ -17,6 +17,7 @@ void Maquina::setSaida(Direcao saida) { this->saida = saida; }
 void Maquina::marcaAtividade() { agiuNesteInstante = true; }
 void Maquina::fimInstante() { agiuNesteInstante = false; }
 
+int Maquina::custoMelhoria() const { return 0; }
 bool Maquina::melhora() { return false; }
 
 void Maquina::associa(Engenheiro* e) {
