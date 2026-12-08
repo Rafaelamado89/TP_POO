@@ -47,6 +47,9 @@ Simulador::Simulador() : comandos{}, numComandos(0), fabrica(nullptr), terminado
 
 Simulador::~Simulador() {
     delete fabrica;
+    for (auto& copia : copias) {
+        delete copia.second;
+    }
     for (int i = 0; i < numComandos; ++i) {
         delete comandos[i];
     }
@@ -125,6 +128,28 @@ void Simulador::instalaFabrica(Fabrica* nova) {
         throw std::logic_error("Simulador: a fabrica ja existe");
     }
     fabrica = nova;
+}
+
+// Faz a copia nova primeiro e so depois apaga a anterior com o mesmo nome: se a copia falhar, a anterior fica
+void Simulador::grava(const std::string& nome) {
+    Fabrica* nova = new Fabrica(getFabrica());
+    auto it = copias.find(nome);
+    if (it != copias.end()) {
+        delete it->second;
+        it->second = nova;
+    } else {
+        copias[nome] = nova;
+    }
+}
+
+// A fabrica atual fica igual a copia (operator= da Fabrica, com o swap); a copia continua guardada
+bool Simulador::recupera(const std::string& nome) {
+    auto it = copias.find(nome);
+    if (it == copias.end()) {
+        return false;
+    }
+    getFabrica() = *it->second;
+    return true;
 }
 
 void Simulador::mostraEcra() const {

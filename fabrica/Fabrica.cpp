@@ -11,6 +11,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include "Aleatorio.h"
 #include "Cratera.h"
 #include "Deposito.h"
@@ -70,7 +71,53 @@ Fabrica::Fabrica(int nl, int nc)
     }
 }
 
+Fabrica::Fabrica(const Fabrica& outra)
+    : nLinhas(outra.nLinhas), nColunas(outra.nColunas), creditos(outra.creditos), instante(outra.instante),
+      enviados{}, resumoUltimoInstante(outra.resumoUltimoInstante) {
+    for (int t = 0; t < numTiposItem; ++t) {
+        enviados[t] = outra.enviados[t];
+    }
+    // Se um clone falhar a meio, o destrutor nao corre (o objeto nao chegou a existir): liberta-se aqui o que
+    // ja foi criado, para nao haver fugas
+    try {
+        for (const Terreno* t : outra.grelha) {
+            grelha.push_back(t->clona());
+        }
+        for (std::size_t i = 0; i < outra.maquinas.size(); ++i) {
+            // As maquinas copiam-se com o clona() de cada tipo (o new Maquina(*m) nem compila, porque a classe e
+            // abstrata). Enquanto as maquinas nao tiverem o clona(), a copia fica sem elas:
+            // passa a ser "outra.maquinas[i] == nullptr ? nullptr : outra.maquinas[i]->clona()"
+            maquinas.push_back(nullptr);
+        }
+        for (const Engenheiro* e : outra.engenheiros) {
+            Engenheiro* novo = new Engenheiro(*e);   // a copia gerada mantem o numero (nao passa pelo proximoId)
+            novo->setMaquina(nullptr);               // "A associacao engenheiros-maquinas nao fica memorizada"
+            engenheiros.push_back(novo);
+        }
+    } catch (...) {
+        liberta();
+        throw;
+    }
+}
+
+Fabrica& Fabrica::operator=(Fabrica outra) {
+    std::swap(nLinhas, outra.nLinhas);
+    std::swap(nColunas, outra.nColunas);
+    grelha.swap(outra.grelha);
+    maquinas.swap(outra.maquinas);
+    engenheiros.swap(outra.engenheiros);
+    std::swap(creditos, outra.creditos);
+    std::swap(instante, outra.instante);
+    std::swap(enviados, outra.enviados);
+    resumoUltimoInstante.swap(outra.resumoUltimoInstante);
+    return *this;   // o que era do this esta agora na outra, que e destruida ao sair
+}
+
 Fabrica::~Fabrica() {
+    liberta();
+}
+
+void Fabrica::liberta() {
     for (Terreno* t : grelha) {
         delete t;
     }
@@ -80,6 +127,9 @@ Fabrica::~Fabrica() {
     for (Engenheiro* e : engenheiros) {
         delete e;
     }
+    grelha.clear();
+    maquinas.clear();
+    engenheiros.clear();
 }
 
 int Fabrica::maxLinhas() {

@@ -1,6 +1,7 @@
 #ifndef SIMULADOR_H
 #define SIMULADOR_H
 
+#include <map>
 #include <string>
 
 class Comando;
@@ -26,6 +27,10 @@ public:
     const Fabrica& getFabrica() const;
     void instalaFabrica(Fabrica* nova);
 
+    // As copias da fabrica guardadas em memoria, por nome (grava / recupera)
+    void grava(const std::string& nome);
+    bool recupera(const std::string& nome);
+
     void mostraEcra() const;
     void informa(const std::string& texto) const;
 
@@ -45,6 +50,7 @@ private:
     Comando* comandos[maxComandos];
     int numComandos;
     Fabrica* fabrica;
+    std::map<std::string, Fabrica*> copias;   // o Simulador e o dono das copias
     bool terminado;
 };
 

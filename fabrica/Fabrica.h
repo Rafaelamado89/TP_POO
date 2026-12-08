@@ -24,9 +24,11 @@ public:
     explicit Fabrica(int nl, int nc);
     ~Fabrica();
 
-    // Nao se copia: e dona de memoria dinamica e a copia gerada so copiaria os ponteiros
-    Fabrica(const Fabrica&) = delete;
-    Fabrica& operator=(const Fabrica&) = delete;
+    // E dona de memoria dinamica: a copia gerada so copiaria os ponteiros. A copia e profunda (para o grava e o
+    // recupera): terrenos e maquinas clonados, engenheiros novos com o mesmo numero e nome, mas livres (p. 7).
+    // A atribuicao usa o idioma swap: recebe por valor (a copia faz-se na chamada) e troca com o this.
+    Fabrica(const Fabrica& outra);
+    Fabrica& operator=(Fabrica outra);
 
     static int maxLinhas();
     static int maxColunas();
@@ -81,6 +83,7 @@ private:
     void removeEngenheiro(int i);
     std::string posicaoDe(const Maquina* m) const;
     void trocaEsgotados(ResumoInstante& resumo);
+    void liberta();
 
     bool leMapa(std::istream& ficheiro, std::string& erro);
     static Terreno* criaTerreno(char caracter);
