@@ -11,6 +11,10 @@ public:
     bool recebe(Item* item) override;
     void atua(Maquina* destino, Terreno* terreno, ResumoInstante& resumo) override;
     std::string getDescricao() const override;
+    Maquina* clona() const override;
+
+protected:
+    Refinaria(const Refinaria& outra);
 
 private:
     Item* item;

@@ -12,3 +12,6 @@ Item::~Item() {}
 char Item::getSimbolo() const { return simbolo; }
 int Item::getValor() const { return valor; }
 const std::string& Item::getNome() const { return nome; }
+
+bool Item::isMateriaPrima() const { return false; }
+Item* Item::refina() const { return nullptr; }

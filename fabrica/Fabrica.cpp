@@ -84,10 +84,8 @@ Fabrica::Fabrica(const Fabrica& outra)
             grelha.push_back(t->clona());
         }
         for (std::size_t i = 0; i < outra.maquinas.size(); ++i) {
-            // As maquinas copiam-se com o clona() de cada tipo (o new Maquina(*m) nem compila, porque a classe e
-            // abstrata). Enquanto as maquinas nao tiverem o clona(), a copia fica sem elas:
-            // passa a ser "outra.maquinas[i] == nullptr ? nullptr : outra.maquinas[i]->clona()"
-            maquinas.push_back(nullptr);
+            // As maquinas copiam-se com o clona() de cada tipo (o new Maquina(*m) nem compila: a classe e abstrata)
+            maquinas.push_back(outra.maquinas[i] == nullptr ? nullptr : outra.maquinas[i]->clona());
         }
         for (const Engenheiro* e : outra.engenheiros) {
             Engenheiro* novo = new Engenheiro(*e);   // a copia gerada mantem o numero (nao passa pelo proximoId)

@@ -7,6 +7,9 @@
 Maquina::Maquina(char simbolo, int custo, Direcao saida)
     : agiuNesteInstante(false), simbolo(simbolo), custo(custo), saida(saida) {}
 
+Maquina::Maquina(const Maquina& outra)
+    : agiuNesteInstante(false), simbolo(outra.simbolo), custo(outra.custo), saida(outra.saida) {}
+
 Maquina::~Maquina() {}
 
 char Maquina::getSimbolo() const { return simbolo; }

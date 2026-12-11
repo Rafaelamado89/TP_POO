@@ -11,7 +11,8 @@ class MateriaPrima : public Item {
   public:
     MateriaPrima(const std::string& nome, char simbolo, int valor);
 
-    virtual Item* refina() const = 0;
+    bool isMateriaPrima() const override;
+    Item* refina() const override = 0;
 };
 
-#endif //MATERIAPRIMA_H
+#endif //MATERIAPRIMA_H

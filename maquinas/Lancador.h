@@ -10,12 +10,17 @@ public:
 
     bool recebe(Item* item) override;
     void atua(Maquina* destino, Terreno* terreno, ResumoInstante& resumo) override;
+    int custoMelhoria() const override;
     bool melhora() override;
     std::string getDescricao() const override;
+    Maquina* clona() const override;
+
+protected:
+    Lancador(const Lancador& outra);
 
 private:
     Item* item;
-    int instantesRestantes;
+    int instantesRestantes;   // de recarga; 0 = carregado
     int probPerda;
 };
 

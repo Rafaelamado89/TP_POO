@@ -6,9 +6,14 @@
 Transportador::Transportador(Direcao saida)
     : Maquina('>', Settings::transportador_custo, saida), item(nullptr) {}
 
+Transportador::Transportador(const Transportador& outra)
+    : Maquina(outra), item(outra.item == nullptr ? nullptr : outra.item->clona()) {}
+
 Transportador::~Transportador() {
     delete item;
 }
+
+Maquina* Transportador::clona() const { return new Transportador(*this); }
 
 char Transportador::getSimbolo() const {
     if (item != nullptr) {

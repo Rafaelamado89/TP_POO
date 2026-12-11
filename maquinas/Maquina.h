@@ -15,37 +15,36 @@ public:
     Maquina(char simbolo, int custo, Direcao saida);
     virtual ~Maquina();
 
-    // As maquinas sao donas dos seus itens: a copia gerada so copiaria os ponteiros
-    Maquina(const Maquina&) = delete;
     Maquina& operator=(const Maquina&) = delete;
 
-    virtual char getSimbolo() const;   // o transportador muda de simbolo consoante leva ou nao um item
+    virtual char getSimbolo() const;
     int getCusto() const;
     Direcao getSaida() const;
     void setSaida(Direcao saida);
 
     virtual bool recebe(Item* item) = 0;
     virtual void atua(Maquina* destino, Terreno* terreno, ResumoInstante& resumo) = 0;
-    virtual int custoMelhoria() const;   // 0 = nao melhoravel (por omissao)
-    virtual bool melhora();              // aplica a melhoria; false se ja esta no maximo (quem cobra e a Fabrica)
+    virtual int custoMelhoria() const;   // 0 = nao melhoravel
+    virtual bool melhora();              // false se ja esta no maximo
     virtual std::string getDescricao() const = 0;
 
-    // Os engenheiros so sao conhecidos (a dona e a Fabrica, que e quem chama estas funcoes)
+    virtual Maquina* clona() const = 0;
+
     void associa(Engenheiro* e);
     void desassocia(Engenheiro* e);
     int getNumEngenheiros() const;
     const Engenheiro* getEngenheiro(int i) const;
 
-    // A duracao de uma operacao com os engenheiros associados: base - engenheiros x engenheiro_reducao_duracao,
-    // nunca abaixo de maquina_duracao_minima (p. 5). Sem engenheiros, a base.
+    // Cada engenheiro reduz a duracao, mas nunca abaixo de maquina_duracao_minima
     int duracaoEfetiva(int base) const;
 
     virtual void fimInstante();
 
 protected:
-    // "Acabei de receber (ou produzir) um item neste instante": o item so avanca no instante seguinte.
-    // E isto que garante que um item anda no maximo uma posicao por instante, seja qual for a ordem
-    // pela qual a fabrica chama as maquinas.
+    // Os engenheiros nao passam para a copia
+    Maquina(const Maquina& outra);
+
+    // Recebeu ou produziu um item neste instante: so o entrega no seguinte (avanca 1 posicao por instante)
     bool agiuNesteInstante;
     void marcaAtividade();
 

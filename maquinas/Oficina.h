@@ -10,15 +10,23 @@ public:
 
     bool recebe(Item* item) override;
     void atua(Maquina* destino, Terreno* terreno, ResumoInstante& resumo) override;
+    int custoMelhoria() const override;
     bool melhora() override;
     std::string getDescricao() const override;
+    Maquina* clona() const override;
+
+protected:
+    Oficina(const Oficina& outra);
 
 private:
+    bool receitaCompleta() const;
+
     int placasFerro;
     int silicioPuro;
     int agua;
-    Item* kit;
+    bool aProduzir;
     int instantesRestantes;
+    int kitsPorEntregar;
     int melhorias;
 };
 

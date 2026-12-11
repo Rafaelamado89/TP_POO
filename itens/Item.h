@@ -17,6 +17,10 @@ class Item {
 
   virtual Item* clona() const = 0;
 
+  // So a materia-prima se refina
+  virtual bool isMateriaPrima() const;
+  virtual Item* refina() const;
+
   private:
     char simbolo;
     int valor;
