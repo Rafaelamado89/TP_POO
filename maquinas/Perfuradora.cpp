@@ -29,6 +29,8 @@ void Perfuradora::atua(Maquina* destino, Terreno* terreno, ResumoInstante& resum
     if (item != nullptr) {
         if (destino != nullptr && destino->recebe(item)) {
             item = nullptr;
+        } else {
+            resumo.aconteceu("parada: a saida nao aceita");
         }
         return;
     }

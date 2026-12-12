@@ -44,6 +44,8 @@ void Refinaria::atua(Maquina* destino, Terreno*, ResumoInstante& resumo) {
     }
     if (destino != nullptr && destino->recebe(item)) {
         item = nullptr;
+    } else {
+        resumo.aconteceu("parada: a saida nao aceita");
     }
 }
 

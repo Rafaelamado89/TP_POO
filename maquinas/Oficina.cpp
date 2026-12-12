@@ -53,6 +53,7 @@ void Oficina::atua(Maquina* destino, Terreno*, ResumoInstante& resumo) {
             --kitsPorEntregar;
         } else {
             delete kit;
+            resumo.aconteceu("parada: a saida nao aceita");
         }
         return;
     }

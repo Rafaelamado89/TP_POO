@@ -76,8 +76,12 @@ void Silo::atua(Maquina* destino, Terreno*, ResumoInstante& resumo) {
         delete perdido;
         --antigos;
     }
-    if (antigos > 0 && destino != nullptr && destino->recebe(itens[0])) {
-        retiraMaisAntigo();   // o destino ficou com ele: nao se apaga
+    if (antigos > 0) {
+        if (destino != nullptr && destino->recebe(itens[0])) {
+            retiraMaisAntigo();   // o destino ficou com ele: nao se apaga
+        } else {
+            resumo.aconteceu("parado: a saida nao aceita");
+        }
     }
 }
 
